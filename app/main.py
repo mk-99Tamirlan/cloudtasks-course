@@ -25,6 +25,7 @@ def about():
 @app.get("/info")
 def info():
     return {
+        "project": "CloudTasks",
         "author": "mk-99Tamirlan",
         "lesson": 4,
         "description": "Учебное облачное приложение CloudTasks",
