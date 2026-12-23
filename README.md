@@ -30,3 +30,24 @@ docs/architecture.png содержит схему компонентов при�
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 Версия приложения 0.2.0. Все четыре маршрута сохранены без изменения ответов.
+
+## Практическая работа № 4. Исследование HTTP запросов
+
+Модуль app/api/http_lab.py предназначен для изучения методов GET, POST, PUT и DELETE, параметров запросов, заголовков HTTP, формата JSON и ошибок валидации.
+
+Модуль подключён через APIRouter. Прежние маршруты сохранены. Хранение данных в базе данных не реализовано.
+
+Запуск приложения:
+
+    python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Пример GET запроса:
+
+    curl -i 'http://127.0.0.1:8000/lab/message?text=hello'
+
+Пример POST запроса:
+
+    curl -i -X POST http://127.0.0.1:8000/lab/message -H 'Content-Type: application/json' --data '{"text":"CloudTasks practice 04"}'
+
+Интерактивная документация доступна по адресу /docs.
+Результаты исследования представлены в report-p04.md.
