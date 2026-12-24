@@ -9,3 +9,9 @@ venv/
 *.log
 .env.*
 !.env.example
+
+# CloudTasks database schema and verification scripts
+!db/01-schema.sql
+!db/02-demo.sql
+!db/03-checks.sql
+!db/04-own-check.sql
