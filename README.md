@@ -228,3 +228,84 @@ DELETE возвращает 204 без тела. Повторное чтение
 - [Отчёт](report-p08.md)
 
 Рабочая ветвь: feature/module03-db-api.
+
+## Практика 09. Вход и ролевой доступ CloudTasks
+
+Занятие 18, версия 0.3.1.
+
+Реализованы регистрация, вход, Argon2id, JWT,
+проверка текущего пользователя, роли и владельца задачи.
+
+Рабочая ветвь: feature/module03-auth.
+
+### Подготовка среды
+
+В существующем Codespace:
+
+```bash
+python -m pip install -r requirements-lock.txt
+
+read -r -s -p 'Database password: ' LAB_DB_PASSWORD
+echo
+export LAB_DB_PASSWORD
+
+read -r -s -p 'JWT secret: ' AUTH_SECRET
+echo
+export AUTH_SECRET
+
+export DB_HOST=127.0.0.1
+export DB_PORT=5432
+export DB_USER=cloudtasks
+export DB_NAME=cloudtasks
+
+docker compose -f compose.lab.yml up -d db
+python -m alembic upgrade head
+python -m alembic current
+python -m alembic check
+python -m scripts.db_check
+
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Для существующего стенда используются прежний пароль БД
+и сохранённый секрет JWT длиной не менее 32 байт.
+
+Порт 8000 необходимо оставить Private.
+
+### Локальное управление профилями
+
+Активация старого профиля:
+
+```bash
+python -m scripts.activate_demo
+```
+
+Назначение администратора:
+
+```bash
+python -m scripts.promote_admin
+```
+
+Секретные значения не публикуются в репозитории.
+
+### Результаты испытаний
+
+Миграция 002_auth выполнена без потери данных.
+Регистрация двух пользователей и вход проверены.
+Анонимные запросы получают 401.
+Чужие GET, PUT и DELETE получают 403.
+Сравнение SQL подтвердило отсутствие изменений.
+Административные полномочия проверены.
+Вход и контрольная задача сохранены после перезапусков.
+
+Документация находится в docs/api-tasks.md
+и docs/data-model.md.
+
+Отчёт находится в report-p09.md.
+
+### Границы реализации
+
+Это учебная система с базовой аутентификацией.
+Не реализованы обновление и отзыв токенов, восстановление
+пароля, многофакторная аутентификация и ограничение
+частоты попыток входа.
