@@ -21,3 +21,7 @@ CloudTasks-practice16-scaffold.zip
 
 # Practice 18 teacher scaffold
 CloudTasks-practice18-scaffold.zip
+
+# Practice 20 configuration and environment
+.venv-*/
+CloudTasks-practice20-scaffold.zip

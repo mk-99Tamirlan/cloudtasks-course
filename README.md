@@ -309,3 +309,53 @@ python -m scripts.promote_admin
 Не реализованы обновление и отзыв токенов, восстановление
 пароля, многофакторная аутентификация и ограничение
 частоты попыток входа.
+
+## Практика 10. Конфигурация и перенос окружения
+
+CloudTasks 0.4.0 использует единый модуль app/core/config.py.
+Настройки PostgreSQL и JWT загружаются через Settings.
+
+Установка зависимостей:
+
+    python -m pip install -r requirements-lock.txt
+
+При отсутствии локального файла конфигурации:
+
+    python -m scripts.prepare_local_env
+
+Необходимо использовать прежние секреты учебной базы данных
+и ключ JWT. Рабочий .env не публикуется в Git.
+
+Проверка:
+
+    python -m scripts.config_check
+    python -m scripts.db_check
+    python -m pip check
+    python -m alembic current
+    python -m alembic check
+
+Запуск:
+
+    docker compose -f compose.lab.yml up -d db
+    python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+Перенос в отдельную Python-среду:
+
+    python -m venv .venv-transfer
+    .venv-transfer/bin/python -m pip install -r requirements-lock.txt
+    .venv-transfer/bin/python -m pip check
+    .venv-transfer/bin/python -m scripts.config_check
+    .venv-transfer/bin/python -m scripts.db_check
+
+После остановки прежнего сервера:
+
+    .venv-transfer/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+Порт 8000 в Codespaces должен оставаться Private.
+
+Проверки подтвердили сохранение прежних пользователей, ролей,
+JWT и всех пяти задач PostgreSQL.
+Миграция 002_auth не изменялась.
+
+Подробное описание: [docs/configuration.md](docs/configuration.md).
+Отчёт: [report-p10.md](report-p10.md).
