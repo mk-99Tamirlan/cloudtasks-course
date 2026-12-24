@@ -15,3 +15,6 @@ venv/
 !db/02-demo.sql
 !db/03-checks.sql
 !db/04-own-check.sql
+
+# Teacher scaffold archive
+CloudTasks-practice16-scaffold.zip

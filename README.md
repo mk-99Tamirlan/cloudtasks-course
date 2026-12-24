@@ -132,3 +132,99 @@ REST API версии 0.2.0 пока использует словарь Python.
 - [Отчёт](report-p07.md)
 
 Рабочая ветвь: feature/module03-schema.
+
+## Постоянное хранение задач CloudTasks
+
+Практическая работа 8, занятие 16.
+
+Текущая версия приложения 0.3.0.
+
+FastAPI подключён к PostgreSQL через SQLAlchemy и psycopg. Задачи больше не хранятся в словаре Python.
+
+ORM модели User и Task соответствуют существующим таблицам users и tasks.
+
+Для каждого запроса используется отдельная Session.
+
+Установка зависимостей:
+
+    python -m pip install -r requirements-lock.txt
+    python -m pip check
+
+Параметры подключения задаются через переменные окружения DB_HOST, DB_PORT, DB_USER, DB_NAME и LAB_DB_PASSWORD.
+
+Пароль вводится в терминале скрытым способом:
+
+    read -r -s -p 'Пароль учебной БД: ' LAB_DB_PASSWORD
+    echo
+    export LAB_DB_PASSWORD
+
+Параметры учебной среды:
+
+    export DB_HOST=127.0.0.1
+    export DB_PORT=5432
+    export DB_USER=cloudtasks
+    export DB_NAME=cloudtasks
+
+Запуск PostgreSQL:
+
+    docker compose -f compose.lab.yml up -d db
+
+Для существующей схемы занятия 14 сначала выполняется проверка:
+
+    python -m scripts.verify_stage14
+
+Только после успешной сверки существующая схема принимается под управление Alembic:
+
+    python -m alembic stamp 001_stage14
+    python -m alembic upgrade head
+
+Для новой пустой базы используется alembic upgrade head без предварительного stamp.
+
+Проверка состояния миграций:
+
+    python -m alembic current
+    python -m alembic check
+
+Подготовка учебного профиля и проверка соединения:
+
+    python -m scripts.prepare_demo
+    python -m scripts.db_check
+
+Запуск приложения:
+
+    python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Пример чтения задач:
+
+    curl -i http://127.0.0.1:8000/tasks
+
+Пример создания задачи:
+
+    curl -i -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' --data '{"title":"Study PostgreSQL","priority":"high"}'
+
+Пример фильтрации:
+
+    curl -i 'http://127.0.0.1:8000/tasks?status=in_progress'
+
+Интерактивная документация доступна по /docs.
+
+Реализованы постоянный CRUD, фильтрация, валидация входных данных и обработка ошибок.
+
+PUT сохраняет идентификатор, владельца и created_at, обновляет updated_at и полностью заменяет редактируемые поля.
+
+DELETE возвращает 204 без тела. Повторное чтение удалённой задачи возвращает 404.
+
+Подтверждена сохранность исходных записей занятия 14 и контрольной задачи id=8 после перезапуска FastAPI и PostgreSQL.
+
+Учебный профиль не заменяет аутентификацию. Проверка прав доступа будет реализована на следующем этапе.
+
+Предыдущие SQL файлы, отчёты и учебные маршруты сохранены.
+
+Материалы практики:
+
+- [Контракт API](docs/api-tasks.md)
+- [Модель данных](docs/data-model.md)
+- [Baseline Alembic](migrations/versions/001_stage14.py)
+- [Отчёт](report-p08.md)
+
+Рабочая ветвь: feature/module03-db-api.
