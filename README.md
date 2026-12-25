@@ -359,3 +359,55 @@ JWT и всех пяти задач PostgreSQL.
 
 Подробное описание: [docs/configuration.md](docs/configuration.md).
 Отчёт: [report-p10.md](report-p10.md).
+
+## Практика 11. Контейнеризация CloudTasks
+
+Занятие 22, версия приложения 0.4.1.
+
+API запускается в собственном Docker образе на основе Python 3.12 slim bookworm. PostgreSQL продолжает использовать прежний постоянный том.
+
+Рабочая ветвь: feature/module04-containers.
+
+Для существующей среды необходимо сохранить прежний файл .env, пароль PostgreSQL и ключ JWT.
+
+Проверка конфигурации:
+
+    docker compose -f compose.lab.yml -f compose.app.yml config --quiet
+
+Сборка образа:
+
+    docker compose -f compose.lab.yml -f compose.app.yml build api
+
+Проверка настроек и соединения:
+
+    docker compose -f compose.lab.yml -f compose.app.yml run --rm api python -m scripts.config_check
+    docker compose -f compose.lab.yml -f compose.app.yml run --rm api python -m scripts.db_check
+
+Проверка миграций:
+
+    docker compose -f compose.lab.yml -f compose.app.yml run --rm api python -m alembic current
+    docker compose -f compose.lab.yml -f compose.app.yml run --rm api python -m alembic upgrade head
+    docker compose -f compose.lab.yml -f compose.app.yml run --rm api python -m alembic check
+
+Запуск:
+
+    docker compose -f compose.lab.yml -f compose.app.yml up -d
+
+Проверка:
+
+    docker compose -f compose.lab.yml -f compose.app.yml ps
+    curl http://127.0.0.1:8000/health
+
+Пересоздание только API:
+
+    docker compose -f compose.lab.yml -f compose.app.yml up -d --no-deps --force-recreate api
+
+Порт 8000 в Codespaces должен оставаться Private.
+
+Не удалять постоянный том базы данных командой down -v.
+
+Подтверждены вход пользователей, ролевой доступ, CRUD и сохранность пяти исходных задач после пересоздания API и пересборки образа.
+
+Подробное описание: [docs/containerization.md](docs/containerization.md).
+
+Отчёт: [report-p11.md](report-p11.md).
